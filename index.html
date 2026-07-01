@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Căn Phòng Mô Phỏng Độc Đáo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body { font-family: Arial, sans-serif; overflow: hidden; background: #111; }
+        
+        /* Khung nhìn của người chơi */
+        #game-container { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+        
+        /* 1. CĂN PHÒNG (Sặc sỡ) */
+        #room { 
+            width: 100%; height: 100%; 
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); 
+            position: absolute; display: flex; justify-content: center; align-items: center; 
+            transition: opacity 0.5s;
+        }
+        
+        /* Trần nhà và Sàn nhà tạo độ sâu */
+        .ceiling { position: absolute; top: 0; width: 100%; height: 15%; background: #ffe4e1; border-bottom: 5px solid #ffb6c1; }
+        .floor { position: absolute; bottom: 0; width: 100%; height: 15%; background: #d2b48c; border-top: 5px solid #8b4513; }
+
+        /* Thiết bị trong phòng: Bóng đèn & Công tắc */
+        .light-bulb { position: absolute; top: 15%; left: 30%; font-size: 50px; filter: drop-shadow(0 0 10px yellow); transition: 0.3s; }
+        .light-bulb.off { filter: none; opacity: 0.5; }
+        .switch-box { position: absolute; top: 45%; left: 15%; background: #fff; padding: 10px; border: 2px solid #333; border-radius: 5px; cursor: pointer; text-align: center; font-size: 12px; font-weight: bold;}
+        
+        /* Thiết bị trong phòng: Cái quạt */
+        .fan-container { position: absolute; top: 5%; left: 50%; transform: translateX(-50%); text-align: center; }
+        .fan { font-size: 60px; display: inline-block; transform-origin: center; transition: transform 0.1s linear; cursor: pointer;}
+        .fan.spinning { animation: spin 0.2s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Cửa sổ Emoji */
+        .window-btn { position: absolute; right: 15%; top: 35%; font-size: 70px; cursor: pointer; transition: transform 0.2s; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2)); }
+        .window-btn:hover { transform: scale(1.1); }
+
+        /* KHU VỰC TV */
+        .tv-wrapper { text-align: center; position: relative; }
+        .tv { 
+            width: 450px; height: 280px; background: #222; border: 15px solid #444; border-radius: 10px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5); position: relative; overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .tv-stand { width: 100px; height: 40px; background: #333; margin: 0 auto; border-radius: 0 0 10px 10px; }
+        
+        /* Màn hình TV khi tắt và bật */
+        .tv-screen { width: 100%; height: 100%; background: #050505; display: flex; justify-content: center; align-items: center; color: white; position: relative;}
+        .tv-screen.on { background: #f0f0f0; color: #000; }
+        
+        /* Giao diện giả lập Youtube */
+        #youtube-app { width: 100%; height: 100%; display: none; flex-direction: column; background: #0f0f0f; color: white; font-family: sans-serif; padding: 10px; }
+        .yt-header { display: flex; align-items: center; gap: 5px; color: #ff0000; font-weight: bold; font-size: 18px; margin-bottom: 10px; }
+        .yt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .yt-item { background: #212121; border: 2px solid transparent; border-radius: 4px; padding: 5px; font-size: 11px; cursor: pointer; text-align: left;}
+        .yt-item.active { border-color: #fff; background: #383838; }
+        .yt-thumb { width: 100%; height: 60px; background: #3a3a3a; margin-bottom: 4px; border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 20px;}
+
+        /* NƠI LẤY ĐIỀU KHIỂN BAN ĐẦU */
+        .remote-pickup-container { position: absolute; left: 75%; bottom: 20%; text-align: center; }
+        .remote-icon { font-size: 50px; cursor: pointer; filter: grayscale(1); transition: 0.3s; }
+        .remote-icon:hover { filter: grayscale(0); transform: scale(1.05); }
+        .pickup-text { background: rgba(0,0,0,0.7); color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-top: 5px; font-weight: bold; }
+
+        /* 2. ĐIỀU KHIỂN HIỆN TRƯỚC MẶT NGƯỜI CHƠI */
+        #player-remote { 
+            position: absolute; bottom: -400px; left: 50%; transform: translateX(-50%); 
+            width: 140px; height: 320px; background: #2b2b2b; border: 4px solid #1a1a1a; 
+            border-radius: 20px; box-shadow: 0 -5px 30px rgba(0,0,0,0.6); 
+            padding: 15px 10px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+            transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 10;
+        }
+        #player-remote.show { bottom: 20px; }
+        
+        /* Các nút bấm trên điều khiển */
+        .remote-row { display: flex; justify-content: space-between; width: 100%; padding: 0 5px; }
+        .btn-power-off { width: 35px; height: 35px; background: #ff3b30; border: none; border-radius: 50%; cursor: pointer; color: white; font-weight: bold; font-size: 10px;}
+        .btn-power-on { width: 35px; height: 35px; background: #4cd964; border: none; border-radius: 50%; cursor: pointer; color: white; font-weight: bold; font-size: 10px;}
+        .btn-power-off:active, .btn-power-on:active { filter: brightness(0.8); }
+        
+        /* Cụm nút điều hướng D-pad */
+        .d-pad { width: 90px; height: 90px; background: #3a3a3a; border-radius: 50%; position: relative; margin: 10px 0; }
+        .d-btn { position: absolute; background: #555; border: none; color: white; font-weight: bold; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center;}
+        .d-btn:active { background: #777; }
+        .d-up { top: 5px; left: 32px; width: 26px; height: 26px; }
+        .d-down { bottom: 5px; left: 32px; width: 26px; height: 26px; }
+        .d-left { top: 32px; left: 5px; width: 26px; height: 26px; }
+        .d-right { top: 32px; right: 5px; width: 26px; height: 26px; }
+        .d-ok { top: 32px; left: 32px; width: 26px; height: 26px; background: #222; border-radius: 50%; font-size: 9px;}
+
+        /* Nút phụ khác */
+        .extra-btn { width: 100%; background: #444; color: #ccc; border: none; padding: 5px; border-radius: 5px; font-size: 11px; cursor: pointer; }
+
+        /* 3. KHÔNG GIAN BÊN NGOÀI CỬA SỔ */
+        #outside { 
+            width: 100%; height: 100%; background: linear-gradient(to bottom, #87CEEB, #E0F6FF); 
+            position: absolute; top: 0; left: 0; display: none; z-index: 5; 
+        }
+        /* Nút quay về phòng góc trên bên trái */
+        .back-btn { position: absolute; top: 20px; left: 20px; padding: 10px 20px; background: #ff5e57; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .back-btn:hover { background: #ff3b30; }
+        
+        /* Mặt trời không mặt */
+        .faceless-sun { position: absolute; top: 50px; right: 80px; width: 100px; height: 100px; background: #FFD700; border-radius: 50%; box-shadow: 0 0 40px #FFA500; }
+        
+        /* Các cây bay lơ lửng qua lại */
+        .flying-tree { position: absolute; font-size: 70px; animation: flyBy 8s linear infinite; bottom: 20%; pointer-events: none;}
+        @keyframes flyBy {
+            0% { left: -100px; transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-50px) rotate(10deg); }
+            100% { left: 105vw; transform: translateY(0px) rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        
+        <!-- ================= KHÔNG GIAN TRONG PHÒNG ================= -->
+        <div id="room">
+            <div class="ceiling"></div>
+            
+            <!-- Bóng đèn & Công tắc -->
+            <div id="bulb" class="light-bulb">💡</div>
+            <div class="switch-box" onclick="toggleLight()">CÔNG TẮC<br><span id="switch-status">BẬT</span></div>
+            
+            <!-- Cái quạt trần trần -->
+            <div class="fan-container">
+                <div id="room-fan" class="fan spinning" onclick="toggleFan()">🛸</div>
+                <div style="color: #555; font-size: 12px; font-weight:bold;">Ấn vào quạt để Tắt/Bật</div>
+            </div>
+
+            <!-- Khu vực chiếc TV -->
+            <div class="tv-wrapper">
+                <div class="tv">
+                    <div id="tv-screen" class="tv-screen">
+                        <span id="tv-text">TV ĐANG TẮT</span>
+                        
+                        <!-- Ứng dụng YouTube giả lập bên trong TV -->
+                        <div id="youtube-app">
+                            <div class="yt-header">🔻 YouTube MoPhon</div>
+                            <div class="yt-grid">
+                                <div class="yt-item active" data-index="0">
+                                    <div class="yt-thumb">🎵</div>
+                                    <strong>Lo-fi Music 24/7</strong>
+                                </div>
+                                <div class="yt-item" data-index="1">
+                                    <div class="yt-thumb">🎮</div>
